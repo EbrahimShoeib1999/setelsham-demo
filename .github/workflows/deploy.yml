@@ -15,17 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build site folder (strip upload counter prefix from file names)
+      - name: Build site folder from newest demo zip
         run: |
           mkdir -p _site
-          find . -type f -not -path './.git/*' -not -path './.github/*' -not -path './_site/*' -not -name README.md | while read -r f; do
-            rel="${f#./}"
-            dir=$(dirname "$rel")
-            base=$(basename "$rel" | sed -E 's/^[0-9]+-//')
-            mkdir -p "_site/$dir"
-            cp "$f" "_site/$dir/$base"
-          done
-          find _site -type f | head -100
+          Z=$(ls *demo-v*.zip | sed -E 's/^([0-9]+)-.*/\1 &/' | sort -n | tail -1 | cut -d' ' -f2)
+          echo using $Z
+          unzip -q "$Z" -d _site
+          touch _site/.nojekyll
+          find _site -type f | head -20
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
